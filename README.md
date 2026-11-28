@@ -9,6 +9,7 @@ It is implemented in HTML + JavaScript and was tested using Safari on an iPhone.
 1. Open the link on an iPhone in Safari: https://marco-laura.github.io/urban-computing-sensor/
 2. Tap Enable sensors and allow motion access
 3. Enter your upload token before starting a recording, to enable real-time data upload to cloud
+4. Enter a recording label, such as "Smooth road test", and a device code such as "phone-1"
 
 
 ## Recording
@@ -21,6 +22,12 @@ It is implemented in HTML + JavaScript and was tested using Safari on an iPhone.
 
 Refreshing or closing the page will delete the unexported dataset, while data already uploaded to the cloud remains stored.
 Switching away from Safari will stop the recording.
+
+## Recording Details
+
+Each uploaded JSON batch includes a recording label, device code, alongside the existing recording ID, batch number and readings.
+
+The label and device code stay locked until the recording and the final upload have finished, so every batch uses the same details.
 
 
 ## Open Data

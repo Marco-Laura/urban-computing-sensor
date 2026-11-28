@@ -6,6 +6,8 @@ const status = document.getElementById("status");
 const count = document.getElementById("count");
 const tokenInput = document.getElementById("upload-token");
 const uploadStatus = document.getElementById("upload-status");
+const labelInput = document.getElementById("recording-label");
+const deviceInput = document.getElementById("device-code");
 
 const uploadUrl = "https://lcljwqsq6ej6gyt6nwu4ahbq7m0cgbbm.lambda-url.eu-north-1.on.aws/";
 
@@ -37,6 +39,8 @@ async function uploadReadings() {
       },
       body: JSON.stringify({
         recording_id: recordingId,
+        recording_label: labelInput.value,
+        device_code: deviceInput.value,
         batch_number: batchNumber,
         readings: batch
       })
@@ -129,6 +133,8 @@ startButton.addEventListener("click", () => {
   stopButton.disabled = false;
   exportButton.disabled = true;
   tokenInput.disabled = true;
+  labelInput.disabled = true;
+  deviceInput.disabled = true;
 
   count.textContent = "0";
   uploadStatus.textContent = "Uploaded readings: 0";
@@ -154,6 +160,8 @@ async function stopRecording() {
   await uploadReadings();
 
   tokenInput.disabled = false;
+  labelInput.disabled = false;
+  deviceInput.disabled = false;
   startButton.disabled = false;
 }
 
