@@ -11,6 +11,9 @@ s3 = boto3.client("s3")
 
 WEATHER_STATION = "Dublin"
 MAX_WEATHER_AGE_SECONDS = 3600
+EVENT_THRESHOLD_MS2 = 15
+EVENT_GROUP_SECONDS = 0.2
+MAX_SAMPLE_GAP_SECONDS = 0.1
 
 
 def response(status_code, message):
@@ -111,6 +114,41 @@ def match_weather(bucket, recorded_at):
     }
 
 
+def detect_events(elapsed_times, vertical_readings):
+    events = []
+    current_event = None
+    previous_time = None
+
+    for time, vertical in zip(elapsed_times, vertical_readings):
+        if previous_time is not None and time > previous_time + MAX_SAMPLE_GAP_SECONDS:
+            current_event = None
+
+        magnitude = abs(vertical)
+
+        if magnitude >= EVENT_THRESHOLD_MS2:
+            if current_event is None or time > current_event["end_seconds"] + EVENT_GROUP_SECONDS:
+                current_event = {
+                    "start_seconds": time,
+                    "end_seconds": time,
+                    "peak_seconds": time,
+                    "peak_magnitude_ms2": magnitude,
+                }
+                events.append(current_event)
+            else:
+                current_event["end_seconds"] = time
+
+                if magnitude > current_event["peak_magnitude_ms2"]:
+                    current_event["peak_seconds"] = time
+                    current_event["peak_magnitude_ms2"] = magnitude
+
+        previous_time = time
+
+    for event in events:
+        event["duration_seconds"] = event["end_seconds"] - event["start_seconds"]
+
+    return events
+
+
 def lambda_handler(event, context):
     headers = event.get("headers", {})
     supplied_token = headers.get("x-upload-token")
@@ -156,6 +194,7 @@ def lambda_handler(event, context):
         readings.extend(batch["readings"])
 
     start_time = readings[0][1]
+    elapsed_times = []
     vertical_readings = []
     windows = {}
 
@@ -173,6 +212,7 @@ def lambda_handler(event, context):
         vertical_readings.append(vertical)
 
         elapsed_seconds = (row[1] - start_time) / 1000
+        elapsed_times.append(elapsed_seconds)
         window_number = int(elapsed_seconds // 5)
 
         if window_number not in windows:
@@ -196,6 +236,8 @@ def lambda_handler(event, context):
             "vertical_rms_ms2": rms,
         })
 
+    events = detect_events(elapsed_times, vertical_readings)
+
     return response(200, {
         "recording_id": recording_id,
         "recording_label": batches[0].get("recording_label"),
@@ -205,4 +247,11 @@ def lambda_handler(event, context):
         "overall_vertical_rms_ms2": overall_rms,
         "windows": window_results,
         "weather": match_weather(bucket, readings[0][0]),
+        "event_detection": {
+            "threshold_ms2": EVENT_THRESHOLD_MS2,
+            "grouping_interval_seconds": EVENT_GROUP_SECONDS,
+            "max_sample_gap_seconds": MAX_SAMPLE_GAP_SECONDS,
+            "event_count": len(events),
+            "events": events,
+        },
     })
