@@ -1,10 +1,16 @@
+import csv
+import io
 import json
 import math
 import os
+from datetime import datetime, timedelta, timezone
 
 import boto3
 
 s3 = boto3.client("s3")
+
+WEATHER_STATION = "Dublin"
+MAX_WEATHER_AGE_SECONDS = 3600
 
 
 def response(status_code, message):
@@ -38,6 +44,71 @@ def list_recordings(bucket):
 
     recordings.sort(key=lambda recording: recording["recorded_at"], reverse=True)
     return recordings
+
+
+def weather_number(value):
+    value = value.strip()
+    if value in ("", "-"):
+        return None
+    return float(value)
+
+
+def match_weather(bucket, recorded_at):
+    recording_time = datetime.fromisoformat(recorded_at.replace("Z", "+00:00")).astimezone(timezone.utc)
+    oldest_time = recording_time - timedelta(seconds=MAX_WEATHER_AGE_SECONDS)
+    dates = {oldest_time.strftime("%Y-%m-%d"), recording_time.strftime("%Y-%m-%d")}
+    snapshot_key = None
+    snapshot_time = None
+    paginator = s3.get_paginator("list_objects_v2")
+
+    for date in dates:
+        for page in paginator.paginate(Bucket=bucket, Prefix=f"weather/{date}/"):
+            for obj in page.get("Contents", []):
+                downloaded_at = datetime.strptime(obj["Key"], "weather/%Y-%m-%d/%H-%M-%S.csv")
+                downloaded_at = downloaded_at.replace(tzinfo=timezone.utc)
+
+                if oldest_time <= downloaded_at <= recording_time:
+                    if snapshot_time is None or downloaded_at > snapshot_time:
+                        snapshot_key = obj["Key"]
+                        snapshot_time = downloaded_at
+
+    if snapshot_key is None:
+        return {
+            "available": False,
+            "station": WEATHER_STATION,
+            "reason": "No weather snapshot in the hour before this recording.",
+        }
+
+    with s3.get_object(Bucket=bucket, Key=snapshot_key)["Body"] as body:
+        weather_csv = body.read().decode("utf-8-sig")
+
+    for row in csv.DictReader(io.StringIO(weather_csv)):
+        if row["Station"].strip() == WEATHER_STATION:
+            condition = row["Weather"].strip()
+            wind_direction = row["Wind Direction"].strip()
+
+            return {
+                "available": True,
+                "station": WEATHER_STATION,
+                "snapshot_key": snapshot_key,
+                "snapshot_downloaded_at": snapshot_time.isoformat(),
+                "snapshot_age_seconds": (recording_time - snapshot_time).total_seconds(),
+                "temperature_c": weather_number(row["Temperature (ºC)"]),
+                "condition": None if condition in ("", "-") else condition,
+                "wind_speed_knots": weather_number(row["Wind Speed (Kts)"]),
+                "wind_gust_knots": weather_number(row["Wind Gust (Kts)"]),
+                "wind_direction": None if wind_direction in ("", "-") else wind_direction,
+                "humidity_percent": weather_number(row["Humidity (%)"]),
+                "rainfall_mm": weather_number(row["Rainfall (mm)"]),
+                "pressure_hpa": weather_number(row["Pressure (hPa)"]),
+            }
+
+    return {
+        "available": False,
+        "station": WEATHER_STATION,
+        "snapshot_key": snapshot_key,
+        "reason": "The matched weather snapshot has no Dublin station row.",
+    }
 
 
 def lambda_handler(event, context):
@@ -133,4 +204,5 @@ def lambda_handler(event, context):
         "duration_seconds": duration,
         "overall_vertical_rms_ms2": overall_rms,
         "windows": window_results,
+        "weather": match_weather(bucket, readings[0][0]),
     })
