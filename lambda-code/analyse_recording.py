@@ -15,6 +15,31 @@ def response(status_code, message):
     }
 
 
+def list_recordings(bucket):
+    recordings = []
+    paginator = s3.get_paginator("list_objects_v2")
+
+    for page in paginator.paginate(Bucket=bucket, Prefix="recordings/", Delimiter="/"):
+        for folder in page.get("CommonPrefixes", []):
+            prefix = folder["Prefix"]
+            recording_id = prefix.split("/")[1]
+            objects = s3.list_objects_v2(Bucket=bucket, Prefix=prefix, MaxKeys=1)
+            key = objects["Contents"][0]["Key"]
+
+            with s3.get_object(Bucket=bucket, Key=key)["Body"] as body:
+                batch = json.load(body)
+
+            recordings.append({
+                "recording_id": recording_id,
+                "recording_label": batch.get("recording_label") or recording_id,
+                "device_code": batch.get("device_code"),
+                "recorded_at": batch["readings"][0][0],
+            })
+
+    recordings.sort(key=lambda recording: recording["recorded_at"], reverse=True)
+    return recordings
+
+
 def lambda_handler(event, context):
     headers = event.get("headers", {})
     supplied_token = headers.get("x-upload-token")
@@ -30,12 +55,16 @@ def lambda_handler(event, context):
     if not isinstance(data, dict):
         return response(400, {"error": "Expected a JSON object"})
 
+    bucket = os.environ["BUCKET_NAME"]
+
+    if data.get("action") == "list_recordings":
+        return response(200, {"recordings": list_recordings(bucket)})
+
     recording_id = data.get("recording_id")
 
     if not isinstance(recording_id, str) or not recording_id:
         return response(400, {"error": "Recording ID is required"})
 
-    bucket = os.environ["BUCKET_NAME"]
     prefix = f"recordings/{recording_id}/"
     batches = []
 
