@@ -1,0 +1,164 @@
+const tokenInput = document.getElementById("access-token");
+const loadForm = document.getElementById("load-form");
+const loadButton = document.getElementById("load");
+const recordingSelect = document.getElementById("recording");
+const analyseButton = document.getElementById("analyse");
+const statusText = document.getElementById("status");
+const results = document.getElementById("results");
+
+const analysisUrl = "https://smmior3gfrrjvqdboovmx2xwxm0cdynk.lambda-url.eu-north-1.on.aws/";
+
+let recordings = [];
+let chart;
+
+function setStatus(message, isError = false) {
+  statusText.textContent = message;
+  statusText.className = isError ? "error" : "";
+}
+
+function setLoading(loading) {
+  tokenInput.disabled = loading;
+  loadButton.disabled = loading;
+  recordingSelect.disabled = loading || recordings.length === 0;
+  analyseButton.disabled = loading || recordings.length === 0;
+}
+
+function recordingDate(timestamp) {
+  return new Date(timestamp).toLocaleString("en-IE", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+}
+
+async function request(data) {
+  const response = await fetch(analysisUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-upload-token": tokenInput.value
+    },
+    body: JSON.stringify(data)
+  });
+
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Request failed");
+  return result;
+}
+
+async function loadRecordings(event) {
+  event.preventDefault();
+  results.hidden = true;
+  recordings = [];
+  recordingSelect.replaceChildren();
+  setLoading(true);
+  setStatus("Loading recordings...");
+
+  try {
+    const data = await request({action: "list_recordings"});
+    recordings = data.recordings;
+
+    for (const recording of recordings) {
+      const option = document.createElement("option");
+      option.value = recording.recording_id;
+      option.textContent = recording.recording_label + " (" + recording.recording_id.slice(0, 8) + ") · " +
+        (recording.device_code || "Unknown device") + " · " +
+        recordingDate(recording.recorded_at);
+      recordingSelect.appendChild(option);
+    }
+
+    setStatus(recordings.length === 0
+      ? "No recordings found. Make a recording in the collector, then load again."
+      : "Loaded " + recordings.length + " recordings. Select one and click Analyse.");
+  } catch (error) {
+    setStatus("Could not load recordings: " + error.message, true);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function showResults(data, recording) {
+  document.getElementById("results-heading").textContent = recording.recording_label;
+  document.getElementById("recording-details").textContent =
+    (recording.device_code || "Unknown device") + " · " +
+    recordingDate(recording.recorded_at) + " (local time)";
+  document.getElementById("duration").textContent = data.duration_seconds.toFixed(2) + " s";
+  document.getElementById("reading-count").textContent = data.reading_count.toLocaleString("en-IE");
+  document.getElementById("overall-rms").textContent = data.overall_vertical_rms_ms2.toFixed(3) + " m/s²";
+
+  const table = document.getElementById("window-values");
+  table.replaceChildren();
+  const labels = [];
+
+  for (const window of data.windows) {
+    const label = window.start_seconds.toFixed(2) + "–" + window.end_seconds.toFixed(2);
+    labels.push(label);
+    const row = document.createElement("tr");
+
+    for (const value of [label, window.reading_count, window.vertical_rms_ms2.toFixed(3)]) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    }
+
+    table.appendChild(row);
+  }
+
+  if (typeof Chart === "undefined") {
+    throw new Error("The chart library could not load. Refresh the page and try again.");
+  }
+
+  if (chart) chart.destroy();
+  results.hidden = false;
+  chart = new Chart(document.getElementById("vibration-chart"), {
+    type: "bar",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Vertical RMS (m/s²)",
+        data: data.windows.map(window => window.vertical_rms_ms2),
+        backgroundColor: "#247e83"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {legend: {display: false}},
+      scales: {
+        x: {title: {display: true, text: "Time window (s)"}},
+        y: {beginAtZero: true, title: {display: true, text: "Vertical RMS (m/s²)"}}
+      }
+    }
+  });
+}
+
+async function analyseRecording() {
+  results.hidden = true;
+  setLoading(true);
+  setStatus("Analysing recording...");
+
+  try {
+    const recording = recordings.find(recording => recording.recording_id === recordingSelect.value);
+    const data = await request({recording_id: recording.recording_id});
+    showResults(data, recording);
+    setStatus("Analysis complete. Click Analyse again to refresh the results.");
+  } catch (error) {
+    results.hidden = true;
+    setStatus("Could not analyse recording: " + error.message, true);
+  } finally {
+    setLoading(false);
+  }
+}
+
+loadForm.addEventListener("submit", loadRecordings);
+analyseButton.addEventListener("click", analyseRecording);
+recordingSelect.addEventListener("change", () => {
+  results.hidden = true;
+  setStatus("Click Analyse to view the selected recording.");
+});
+tokenInput.addEventListener("input", () => {
+  results.hidden = true;
+  recordings = [];
+  recordingSelect.replaceChildren(new Option("Load recordings to begin", ""));
+  setLoading(false);
+  setStatus("Load recordings using your access token.");
+});

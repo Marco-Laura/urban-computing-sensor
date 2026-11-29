@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cycling Vibration Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js" defer></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="index.html">Open collector</a>
+    <h1>Cycling vibration dashboard</h1>
+    <p>Explore how measured vertical vibration changes during a ride.</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="recordings-heading">
+      <h2 id="recordings-heading">Choose a recording</h2>
+      <form id="load-form" class="controls">
+        <div class="field">
+          <label for="access-token">Access token</label>
+          <input id="access-token" type="password" autocomplete="off" required>
+        </div>
+        <button id="load" type="submit">Load recordings</button>
+      </form>
+      <div class="controls">
+        <div class="field">
+          <label for="recording">Recording</label>
+          <select id="recording" disabled>
+            <option value="">Load recordings to begin</option>
+          </select>
+        </div>
+        <button id="analyse" type="button" disabled>Analyse</button>
+      </div>
+      <p id="status" role="status">Enter the same token you use in the collector. Load again to refresh the list.</p>
+    </section>
+
+    <section id="results" aria-labelledby="results-heading" hidden>
+      <h2 id="results-heading"></h2>
+      <p id="recording-details"></p>
+      <dl class="summary">
+        <div class="panel">
+          <dt>Duration</dt>
+          <dd id="duration"></dd>
+        </div>
+        <div class="panel">
+          <dt>Readings</dt>
+          <dd id="reading-count"></dd>
+        </div>
+        <div class="panel">
+          <dt>Overall vertical RMS</dt>
+          <dd id="overall-rms"></dd>
+        </div>
+      </dl>
+      <section class="panel" aria-labelledby="chart-heading">
+        <h2 id="chart-heading">Vibration throughout the recording</h2>
+        <p>Each bar shows vertical RMS for a five-second window. The final window may be shorter.</p>
+        <div class="chart-container">
+          <canvas id="vibration-chart" role="img" aria-label="Vertical RMS by time window. Exact values are available in the table below."></canvas>
+        </div>
+        <p>Higher RMS means stronger measured vertical acceleration. Speed, the bicycle and the phone mount also affect these values.</p>
+        <details>
+          <summary>View window values</summary>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Time window (s)</th>
+                <th scope="col">Readings</th>
+                <th scope="col">Vertical RMS (m/s²)</th>
+              </tr>
+            </thead>
+            <tbody id="window-values"></tbody>
+          </table>
+        </details>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

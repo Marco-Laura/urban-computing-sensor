@@ -1,0 +1,167 @@
+body {
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #20303b;
+  background: #f2f5f7;
+  max-width: 1000px;
+  margin: 32px auto;
+  padding: 0 20px;
+}
+
+header {
+  margin-bottom: 28px;
+}
+
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin-top: 0;
+}
+
+a {
+  color: #176b70;
+}
+
+.panel {
+  background: white;
+  border: 1px solid #d7e0e5;
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+input, select, button {
+  font: inherit;
+  box-sizing: border-box;
+  min-height: 44px;
+  border-radius: 5px;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #9cabb4;
+  background: white;
+  color: inherit;
+}
+
+button {
+  padding: 10px 18px;
+  background: #176b70;
+  color: white;
+  border: 1px solid #176b70;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #115257;
+}
+
+button:disabled, select:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+input:focus-visible, select:focus-visible, button:focus-visible,
+a:focus-visible, summary:focus-visible {
+  outline: 3px solid #247eaf;
+  outline-offset: 3px;
+}
+
+#status {
+  margin-bottom: 0;
+}
+
+.error {
+  color: #a12626;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+dt {
+  color: #50616d;
+}
+
+dd {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 8px 0 0;
+}
+
+.chart-container {
+  position: relative;
+  height: 340px;
+}
+
+summary {
+  cursor: pointer;
+  color: #176b70;
+  font-weight: 600;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+}
+
+th, td {
+  padding: 10px 6px;
+  text-align: right;
+  border-bottom: 1px solid #d7e0e5;
+}
+
+th:first-child, td:first-child {
+  text-align: left;
+}
+
+@media (max-width: 600px) {
+  body {
+    margin: 20px auto;
+    padding: 0 12px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .chart-container {
+    height: 280px;
+  }
+}
