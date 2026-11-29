@@ -54,6 +54,28 @@
           <dd id="overall-rms"></dd>
         </div>
       </dl>
+      <section class="panel" aria-labelledby="weather-heading">
+        <h2 id="weather-heading">Weather context</h2>
+        <p id="weather-status"></p>
+        <div id="weather-details" hidden>
+          <dl class="summary">
+            <div class="panel">
+              <dt>Temperature</dt>
+              <dd id="weather-temperature"></dd>
+            </div>
+            <div class="panel">
+              <dt>Wind speed</dt>
+              <dd id="weather-wind"></dd>
+            </div>
+            <div class="panel">
+              <dt>Rainfall</dt>
+              <dd id="weather-rainfall"></dd>
+            </div>
+          </dl>
+          <p id="weather-source"></p>
+          <p>Weather is based on the snapshot download time.</p>
+        </div>
+      </section>
       <section class="panel" aria-labelledby="chart-heading">
         <h2 id="chart-heading">Vibration throughout the recording</h2>
         <p>Each bar shows vertical RMS for a five-second window. The final window may be shorter.</p>

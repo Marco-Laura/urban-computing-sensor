@@ -76,6 +76,28 @@ async function loadRecordings(event) {
   }
 }
 
+function weatherValue(value, unit) {
+  return value === null ? "Unavailable" : value + " " + unit;
+}
+
+function showWeather(weather) {
+  document.getElementById("weather-details").hidden = !weather.available;
+
+  if (!weather.available) {
+    document.getElementById("weather-status").textContent = "Weather unavailable. " + weather.reason;
+    return;
+  }
+
+  document.getElementById("weather-status").textContent =
+    weather.station + " · " + (weather.condition || "Description unavailable");
+  document.getElementById("weather-temperature").textContent = weatherValue(weather.temperature_c, "°C");
+  document.getElementById("weather-wind").textContent = weatherValue(weather.wind_speed_knots, "knots");
+  document.getElementById("weather-rainfall").textContent = weatherValue(weather.rainfall_mm, "mm");
+  document.getElementById("weather-source").textContent =
+    "Snapshot downloaded " + recordingDate(weather.snapshot_downloaded_at) + " (local time), " +
+    (weather.snapshot_age_seconds / 60).toFixed(1) + " minutes before the recording started.";
+}
+
 function showResults(data, recording) {
   document.getElementById("results-heading").textContent = recording.recording_label;
   document.getElementById("recording-details").textContent =
@@ -84,6 +106,7 @@ function showResults(data, recording) {
   document.getElementById("duration").textContent = data.duration_seconds.toFixed(2) + " s";
   document.getElementById("reading-count").textContent = data.reading_count.toLocaleString("en-IE");
   document.getElementById("overall-rms").textContent = data.overall_vertical_rms_ms2.toFixed(3) + " m/s²";
+  showWeather(data.weather);
 
   const table = document.getElementById("window-values");
   table.replaceChildren();
