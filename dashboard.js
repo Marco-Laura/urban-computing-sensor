@@ -98,6 +98,35 @@ function showWeather(weather) {
     (weather.snapshot_age_seconds / 60).toFixed(1) + " minutes before the recording started.";
 }
 
+function showEvents(detection) {
+  document.getElementById("event-status").textContent = detection.event_count === 0
+    ? "No events detected at the " + detection.threshold_ms2 + " m/s² threshold."
+    : detection.event_count + " candidate events detected using a threshold of " + detection.threshold_ms2 + " m/s².";
+  document.getElementById("event-settings").textContent =
+    "The threshold applies to absolute vertical acceleration. Crossings no more than " +
+    detection.grouping_interval_seconds + " seconds apart are grouped together. Sampling gaps greater than " +
+    detection.max_sample_gap_seconds + " seconds split groups.";
+
+  const details = document.getElementById("event-details");
+  details.hidden = detection.event_count === 0;
+  details.open = false;
+
+  const table = document.getElementById("event-values");
+  table.replaceChildren();
+
+  for (const event of detection.events) {
+    const row = document.createElement("tr");
+
+    for (const value of [event.peak_seconds.toFixed(3), event.duration_seconds.toFixed(3), event.peak_magnitude_ms2.toFixed(3)]) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    }
+
+    table.appendChild(row);
+  }
+}
+
 function showResults(data, recording) {
   document.getElementById("results-heading").textContent = recording.recording_label;
   document.getElementById("recording-details").textContent =
@@ -107,6 +136,7 @@ function showResults(data, recording) {
   document.getElementById("reading-count").textContent = data.reading_count.toLocaleString("en-IE");
   document.getElementById("overall-rms").textContent = data.overall_vertical_rms_ms2.toFixed(3) + " m/s²";
   showWeather(data.weather);
+  showEvents(data.event_detection);
 
   const table = document.getElementById("window-values");
   table.replaceChildren();
