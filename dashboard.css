@@ -1,7 +1,7 @@
 body {
   font: 16px/1.5 system-ui, sans-serif;
-  color: #20303b;
-  background: #f2f5f7;
+  color: #1d1d1f;
+  background: #f5f5f7;
   max-width: 1000px;
   margin: 32px auto;
   padding: 0 20px;
@@ -23,12 +23,12 @@ h2 {
 }
 
 a {
-  color: #176b70;
+  color: #0066cc;
 }
 
 .panel {
   background: white;
-  border: 1px solid #d7e0e5;
+  border: 1px solid #d2d2d7;
   border-radius: 8px;
   padding: 24px;
   margin-bottom: 24px;
@@ -62,31 +62,33 @@ input, select, button {
 input, select {
   width: 100%;
   padding: 10px;
-  border: 1px solid #9cabb4;
+  border: 1px solid #86868b;
   background: white;
   color: inherit;
 }
 
 button {
   padding: 10px 18px;
-  background: #176b70;
+  background: #0071e3;
   color: white;
-  border: 1px solid #176b70;
+  border: 1px solid #0071e3;
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  background: #115257;
+  background: #0066cc;
 }
 
 button:disabled, select:disabled {
-  opacity: 0.6;
+  background: #e8e8ed;
+  color: #6e6e73;
+  border-color: #d2d2d7;
   cursor: default;
 }
 
 input:focus-visible, select:focus-visible, button:focus-visible,
 a:focus-visible, summary:focus-visible {
-  outline: 3px solid #247eaf;
+  outline: 3px solid #0071e3;
   outline-offset: 3px;
 }
 
@@ -95,7 +97,7 @@ a:focus-visible, summary:focus-visible {
 }
 
 .error {
-  color: #a12626;
+  color: #d70015;
 }
 
 .summary {
@@ -105,7 +107,7 @@ a:focus-visible, summary:focus-visible {
 }
 
 dt {
-  color: #50616d;
+  color: #6e6e73;
 }
 
 dd {
@@ -121,7 +123,7 @@ dd {
 
 summary {
   cursor: pointer;
-  color: #176b70;
+  color: #0066cc;
   font-weight: 600;
 }
 
@@ -134,7 +136,7 @@ table {
 th, td {
   padding: 10px 6px;
   text-align: right;
-  border-bottom: 1px solid #d7e0e5;
+  border-bottom: 1px solid #d2d2d7;
 }
 
 th:first-child, td:first-child {

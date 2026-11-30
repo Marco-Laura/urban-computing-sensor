@@ -138,14 +138,15 @@ function showTimeline(data) {
       datasets: [{
         label: "Absolute vertical acceleration",
         data: data.timeline.map(point => ({x: point.time_seconds, y: point.vertical_magnitude_ms2})),
-        borderColor: "#247e83",
+        borderColor: "#0071e3",
+        backgroundColor: "#0071e3",
         borderWidth: 1,
         pointRadius: 0,
         spanGaps: detection.max_sample_gap_seconds
       }, {
         label: "Event threshold",
         data: [{x: 0, y: detection.threshold_ms2}, {x: data.duration_seconds, y: detection.threshold_ms2}],
-        borderColor: "#b86b12",
+        borderColor: "#c93400",
         borderWidth: 2,
         borderDash: [6, 4],
         pointRadius: 0
@@ -155,8 +156,8 @@ function showTimeline(data) {
         showLine: false,
         pointRadius: 4,
         pointHoverRadius: 6,
-        backgroundColor: "#a12626",
-        borderColor: "#a12626"
+        backgroundColor: "#d70015",
+        borderColor: "#d70015"
       }]
     },
     options: {
@@ -222,7 +223,7 @@ function showResults(data, recording) {
       datasets: [{
         label: "Vertical RMS (m/s²)",
         data: data.windows.map(window => window.vertical_rms_ms2),
-        backgroundColor: "#247e83"
+        backgroundColor: "#0071e3"
       }]
     },
     options: {
