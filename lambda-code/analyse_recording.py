@@ -196,6 +196,7 @@ def lambda_handler(event, context):
     start_time = readings[0][1]
     elapsed_times = []
     vertical_readings = []
+    timeline = []
     windows = {}
 
     for row in readings:
@@ -213,6 +214,10 @@ def lambda_handler(event, context):
 
         elapsed_seconds = (row[1] - start_time) / 1000
         elapsed_times.append(elapsed_seconds)
+        timeline.append({
+            "time_seconds": elapsed_seconds,
+            "vertical_magnitude_ms2": abs(vertical),
+        })
         window_number = int(elapsed_seconds // 5)
 
         if window_number not in windows:
@@ -246,6 +251,7 @@ def lambda_handler(event, context):
         "duration_seconds": duration,
         "overall_vertical_rms_ms2": overall_rms,
         "windows": window_results,
+        "timeline": timeline,
         "weather": match_weather(bucket, readings[0][0]),
         "event_detection": {
             "threshold_ms2": EVENT_THRESHOLD_MS2,

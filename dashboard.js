@@ -10,6 +10,7 @@ const analysisUrl = "https://smmior3gfrrjvqdboovmx2xwxm0cdynk.lambda-url.eu-nort
 
 let recordings = [];
 let chart;
+let timelineChart;
 
 function setStatus(message, isError = false) {
   statusText.textContent = message;
@@ -127,6 +128,58 @@ function showEvents(detection) {
   }
 }
 
+function showTimeline(data) {
+  if (timelineChart) timelineChart.destroy();
+
+  const detection = data.event_detection;
+  timelineChart = new Chart(document.getElementById("timeline-chart"), {
+    type: "line",
+    data: {
+      datasets: [{
+        label: "Absolute vertical acceleration",
+        data: data.timeline.map(point => ({x: point.time_seconds, y: point.vertical_magnitude_ms2})),
+        borderColor: "#247e83",
+        borderWidth: 1,
+        pointRadius: 0,
+        spanGaps: detection.max_sample_gap_seconds
+      }, {
+        label: "Event threshold",
+        data: [{x: 0, y: detection.threshold_ms2}, {x: data.duration_seconds, y: detection.threshold_ms2}],
+        borderColor: "#b86b12",
+        borderWidth: 2,
+        borderDash: [6, 4],
+        pointRadius: 0
+      }, {
+        label: "Event peaks",
+        data: detection.events.map(event => ({x: event.peak_seconds, y: event.peak_magnitude_ms2})),
+        showLine: false,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        backgroundColor: "#a12626",
+        borderColor: "#a12626"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      interaction: {mode: "nearest", intersect: false},
+      plugins: {
+        tooltip: {
+          callbacks: {
+            title: items => "Time: " + items[0].parsed.x.toFixed(3) + " s",
+            label: item => item.dataset.label + ": " + item.parsed.y.toFixed(3) + " m/s²"
+          }
+        }
+      },
+      scales: {
+        x: {type: "linear", min: 0, max: data.duration_seconds, title: {display: true, text: "Time (s)"}},
+        y: {beginAtZero: true, title: {display: true, text: "Absolute vertical acceleration (m/s²)"}}
+      }
+    }
+  });
+}
+
 function showResults(data, recording) {
   document.getElementById("results-heading").textContent = recording.recording_label;
   document.getElementById("recording-details").textContent =
@@ -182,6 +235,7 @@ function showResults(data, recording) {
       }
     }
   });
+  showTimeline(data);
 }
 
 async function analyseRecording() {
