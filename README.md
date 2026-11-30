@@ -1,35 +1,32 @@
-# Cycling Acceleration Data Collector
+# Cycling Vibration Application
 
-A browser based collector that records acceleration data from a bicycle mounted iPhone for exploring vibration during cycling.
-It is implemented in HTML + JavaScript and was tested using Safari on an iPhone.
+A browser based collector and dashboard for recording and viewing cycling vibration.
 
+An internet connection and the upload token are needed to use the application.
 
-## Setup
+## Collector Setup
 
-1. Open the link on an iPhone in Safari: https://marco-laura.github.io/urban-computing-sensor/
+1. Open the [collector](https://marco-laura.github.io/urban-computing-sensor/) on an iPhone in Safari
 2. Tap Enable sensors and allow motion access
-3. Enter your upload token before starting a recording, to enable real-time data upload to cloud
-4. Enter a recording label, such as "Smooth road test", and a device code such as "phone-1"
-
+3. Enter your upload token, a recording label and a device code
 
 ## Recording
 
-1. Tap the Start button, keeping Safari open and the phone awake for the duration of the recording
-2. Readings upload automatically every five seconds.
-3. When finished recording tap the Stop button, keep the page open until the final upload finishes
-4. Select Export CSV to save a local copy of the recording
-5. Repeat as often as required. Starting again will replace the previous recording held on the page
+1. Tap Start, keeping Safari open and the phone awake
+2. Readings upload automatically every five seconds
+3. Tap Stop when finished and keep the page open until the final upload finishes
+4. Select Export CSV to save a local copy before starting another recording
 
-Refreshing or closing the page will delete the unexported dataset, while data already uploaded to the cloud remains stored.
-Switching away from Safari will stop the recording.
+Switching away from Safari stops the recording. Starting again, refreshing or closing the page deletes readings held on the page. Data already uploaded is stored in AWS.
 
-## Recording Details
+## Dashboard
 
-Each uploaded JSON batch includes a recording label, device code, alongside the existing recording ID, batch number and readings.
+1. Open the [dashboard](https://marco-laura.github.io/urban-computing-sensor/dashboard.html), or select View dashboard button in the collector
+2. Enter the same upload token and select Load recordings
+3. Choose a recording from the dropdown and select Analyse
+4. View the summary, vibration charts and weather context. Expand View window values or View event details for the exact results
+5. For an active recording, enable Live updates to refresh the results automatically
 
-The label and device code stay locked until the recording and the final upload have finished, so every batch uses the same details.
+Select Load recordings again to find new recordings, or Analyse to refresh the selected recording.
 
-
-## Open Data
-
-Weather data is collected automatically once per hour. No manual action is required.
+Weather is collected automatically. Recordings without a suitable weather snapshot display weather as unavailable.
