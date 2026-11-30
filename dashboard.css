@@ -2,19 +2,34 @@ body {
   font: 16px/1.5 system-ui, sans-serif;
   color: #1d1d1f;
   background: #f5f5f7;
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 32px auto;
   padding: 0 20px;
 }
 
 header {
-  margin-bottom: 28px;
+  margin-bottom: 24px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.page-heading a {
+  flex-shrink: 0;
+}
+
+header p {
+  margin: 8px 0 0;
 }
 
 h1 {
   font-size: 2rem;
   line-height: 1.2;
-  margin-bottom: 12px;
+  margin: 0;
 }
 
 h2 {
@@ -38,7 +53,12 @@ a {
   display: flex;
   align-items: flex-end;
   gap: 12px;
-  margin-bottom: 18px;
+}
+
+.recording-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 24px;
 }
 
 .field {
@@ -104,6 +124,60 @@ a:focus-visible, summary:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
+  margin: 0 0 24px;
+}
+
+.summary .panel {
+  margin-bottom: 0;
+}
+
+.analysis-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 24px;
+  align-items: start;
+}
+
+.chart-panels {
+  min-width: 0;
+}
+
+.chart-panels .panel:last-child {
+  margin-bottom: 0;
+}
+
+.weather-values {
+  margin: 0;
+}
+
+.weather-values > div {
+  padding: 14px 0;
+  border-bottom: 1px solid #d2d2d7;
+}
+
+.weather-panel p {
+  font-size: 0.9375rem;
+}
+
+.collector {
+  max-width: 760px;
+}
+
+.collector-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.token-field {
+  grid-column: 1 / -1;
+}
+
+.collector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
 }
 
 dt {
@@ -143,6 +217,16 @@ th:first-child, td:first-child {
   text-align: left;
 }
 
+@media (max-width: 900px) {
+  .recording-controls, .analysis-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .recording-controls {
+    gap: 16px;
+  }
+}
+
 @media (max-width: 600px) {
   body {
     margin: 20px auto;
@@ -153,6 +237,12 @@ th:first-child, td:first-child {
     padding: 16px;
   }
 
+  .page-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
   .controls {
     flex-direction: column;
     align-items: stretch;
@@ -160,7 +250,16 @@ th:first-child, td:first-child {
 
   .summary {
     grid-template-columns: 1fr;
-    gap: 0;
+    gap: 12px;
+  }
+
+  .collector-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .collector-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .chart-container {

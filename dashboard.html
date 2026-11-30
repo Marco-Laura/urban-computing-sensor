@@ -10,29 +10,33 @@
 </head>
 <body>
   <header>
-    <a href="index.html">Open collector</a>
-    <h1>Cycling vibration dashboard</h1>
+    <div class="page-heading">
+      <h1>Cycling vibration dashboard</h1>
+      <a href="index.html">Open collector</a>
+    </div>
     <p>Explore how measured vertical vibration changes during a ride.</p>
   </header>
 
   <main>
     <section class="panel" aria-labelledby="recordings-heading">
       <h2 id="recordings-heading">Choose a recording</h2>
-      <form id="load-form" class="controls">
-        <div class="field">
-          <label for="access-token">Access token</label>
-          <input id="access-token" type="password" autocomplete="off" required>
+      <div class="recording-controls">
+        <form id="load-form" class="controls">
+          <div class="field">
+            <label for="access-token">Access token</label>
+            <input id="access-token" type="password" autocomplete="off" required>
+          </div>
+          <button id="load" type="submit">Load recordings</button>
+        </form>
+        <div class="controls">
+          <div class="field">
+            <label for="recording">Recording</label>
+            <select id="recording" disabled>
+              <option value="">Load recordings to begin</option>
+            </select>
+          </div>
+          <button id="analyse" type="button" disabled>Analyse</button>
         </div>
-        <button id="load" type="submit">Load recordings</button>
-      </form>
-      <div class="controls">
-        <div class="field">
-          <label for="recording">Recording</label>
-          <select id="recording" disabled>
-            <option value="">Load recordings to begin</option>
-          </select>
-        </div>
-        <button id="analyse" type="button" disabled>Analyse</button>
       </div>
       <p id="status" role="status">Enter the same token you use in the collector. Load again to refresh the list.</p>
     </section>
@@ -54,73 +58,77 @@
           <dd id="overall-rms"></dd>
         </div>
       </dl>
-      <section class="panel" aria-labelledby="weather-heading">
-        <h2 id="weather-heading">Weather context</h2>
-        <p id="weather-status"></p>
-        <div id="weather-details" hidden>
-          <dl class="summary">
-            <div class="panel">
-              <dt>Temperature</dt>
-              <dd id="weather-temperature"></dd>
+      <div class="analysis-layout">
+        <div class="chart-panels">
+          <section class="panel" aria-labelledby="chart-heading">
+            <h2 id="chart-heading">Vibration throughout the recording</h2>
+            <p>Each bar shows vertical RMS for a five-second window. The final window may be shorter.</p>
+            <div class="chart-container">
+              <canvas id="vibration-chart" role="img" aria-label="Vertical RMS by time window. Exact values are available in the table below."></canvas>
             </div>
-            <div class="panel">
-              <dt>Wind speed</dt>
-              <dd id="weather-wind"></dd>
+            <p>Higher RMS means stronger measured vertical acceleration. Speed, the bicycle and the phone mount also affect these values.</p>
+            <details>
+              <summary>View window values</summary>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Time window (s)</th>
+                    <th scope="col">Readings</th>
+                    <th scope="col">Vertical RMS (m/s²)</th>
+                  </tr>
+                </thead>
+                <tbody id="window-values"></tbody>
+              </table>
+            </details>
+          </section>
+          <section class="panel" aria-labelledby="events-heading">
+            <h2 id="events-heading">High-vibration events</h2>
+            <p id="event-status"></p>
+            <p id="event-settings"></p>
+            <div class="chart-container">
+              <canvas id="timeline-chart" role="img" aria-label="Absolute vertical acceleration over time, with the detection threshold and event peaks. Peak values are available in the event details table below."></canvas>
             </div>
-            <div class="panel">
-              <dt>Rainfall</dt>
-              <dd id="weather-rainfall"></dd>
-            </div>
-          </dl>
-          <p id="weather-source"></p>
-          <p>Weather is based on the snapshot download time.</p>
+            <p>The line shows individual readings, the dashed line shows the threshold and red markers show each event's strongest reading. Hover over the chart to inspect times and values.</p>
+            <p>These are groups of strong measured vertical acceleration, to estimate bumps or potholes on the ground. A group may cover a stretch of rough riding.</p>
+            <details id="event-details" hidden>
+              <summary>View event details</summary>
+              <p>Times are seconds from the first recorded reading. The duration runs from the first to the last threshold crossing in a group.</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Peak time (s)</th>
+                    <th scope="col">Duration (s)</th>
+                    <th scope="col">Peak magnitude (m/s²)</th>
+                  </tr>
+                </thead>
+                <tbody id="event-values"></tbody>
+              </table>
+            </details>
+          </section>
         </div>
-      </section>
-      <section class="panel" aria-labelledby="chart-heading">
-        <h2 id="chart-heading">Vibration throughout the recording</h2>
-        <p>Each bar shows vertical RMS for a five-second window. The final window may be shorter.</p>
-        <div class="chart-container">
-          <canvas id="vibration-chart" role="img" aria-label="Vertical RMS by time window. Exact values are available in the table below."></canvas>
-        </div>
-        <p>Higher RMS means stronger measured vertical acceleration. Speed, the bicycle and the phone mount also affect these values.</p>
-        <details>
-          <summary>View window values</summary>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Time window (s)</th>
-                <th scope="col">Readings</th>
-                <th scope="col">Vertical RMS (m/s²)</th>
-              </tr>
-            </thead>
-            <tbody id="window-values"></tbody>
-          </table>
-        </details>
-      </section>
-      <section class="panel" aria-labelledby="events-heading">
-        <h2 id="events-heading">High-vibration events</h2>
-        <p id="event-status"></p>
-        <p id="event-settings"></p>
-        <div class="chart-container">
-          <canvas id="timeline-chart" role="img" aria-label="Absolute vertical acceleration over time, with the detection threshold and event peaks. Peak values are available in the event details table below."></canvas>
-        </div>
-        <p>The line shows individual readings, the dashed line shows the threshold and red markers show each event's strongest reading. Hover over the chart to inspect times and values.</p>
-        <p>These are groups of strong measured vertical acceleration, to estimate bumps or potholes on the ground. A group may cover a stretch of rough riding.</p>
-        <details id="event-details" hidden>
-          <summary>View event details</summary>
-          <p>Times are seconds from the first recorded reading. The duration runs from the first to the last threshold crossing in a group.</p>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Peak time (s)</th>
-                <th scope="col">Duration (s)</th>
-                <th scope="col">Peak magnitude (m/s²)</th>
-              </tr>
-            </thead>
-            <tbody id="event-values"></tbody>
-          </table>
-        </details>
-      </section>
+        <aside class="panel weather-panel" aria-labelledby="weather-heading">
+          <h2 id="weather-heading">Weather context</h2>
+          <p id="weather-status"></p>
+          <div id="weather-details" hidden>
+            <dl class="weather-values">
+              <div>
+                <dt>Temperature</dt>
+                <dd id="weather-temperature"></dd>
+              </div>
+              <div>
+                <dt>Wind speed</dt>
+                <dd id="weather-wind"></dd>
+              </div>
+              <div>
+                <dt>Rainfall</dt>
+                <dd id="weather-rainfall"></dd>
+              </div>
+            </dl>
+            <p id="weather-source"></p>
+            <p>Weather is based on the snapshot download time.</p>
+          </div>
+        </aside>
+      </div>
     </section>
   </main>
 </body>
