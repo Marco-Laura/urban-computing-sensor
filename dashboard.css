@@ -66,6 +66,24 @@ a {
   min-width: 0;
 }
 
+.live-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 8px 0 0;
+  font-weight: 400;
+}
+
+.live-control input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: #0071e3;
+}
+
 label {
   display: block;
   margin-bottom: 6px;

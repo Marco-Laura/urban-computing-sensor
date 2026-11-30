@@ -3,6 +3,7 @@ const loadForm = document.getElementById("load-form");
 const loadButton = document.getElementById("load");
 const recordingSelect = document.getElementById("recording");
 const analyseButton = document.getElementById("analyse");
+const liveUpdates = document.getElementById("live-updates");
 const statusText = document.getElementById("status");
 const results = document.getElementById("results");
 
@@ -11,6 +12,21 @@ const analysisUrl = "https://smmior3gfrrjvqdboovmx2xwxm0cdynk.lambda-url.eu-nort
 let recordings = [];
 let chart;
 let timelineChart;
+let refreshTimer;
+let analysing = false;
+
+function stopLiveUpdates() {
+  clearTimeout(refreshTimer);
+  liveUpdates.checked = false;
+}
+
+function scheduleRefresh() {
+  clearTimeout(refreshTimer);
+
+  if (liveUpdates.checked && !results.hidden && !document.hidden && !analysing) {
+    refreshTimer = setTimeout(() => analyseRecording(true), 5000);
+  }
+}
 
 function setStatus(message, isError = false) {
   statusText.textContent = message;
@@ -22,6 +38,7 @@ function setLoading(loading) {
   loadButton.disabled = loading;
   recordingSelect.disabled = loading || recordings.length === 0;
   analyseButton.disabled = loading || recordings.length === 0;
+  liveUpdates.disabled = results.hidden;
 }
 
 function recordingDate(timestamp) {
@@ -48,6 +65,7 @@ async function request(data) {
 
 async function loadRecordings(event) {
   event.preventDefault();
+  stopLiveUpdates();
   results.hidden = true;
   recordings = [];
   recordingSelect.replaceChildren();
@@ -110,7 +128,6 @@ function showEvents(detection) {
 
   const details = document.getElementById("event-details");
   details.hidden = detection.event_count === 0;
-  details.open = false;
 
   const table = document.getElementById("event-values");
   table.replaceChildren();
@@ -229,6 +246,7 @@ function showResults(data, recording) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: false,
       plugins: {legend: {display: false}},
       scales: {
         x: {title: {display: true, text: "Time window (s)"}},
@@ -239,31 +257,54 @@ function showResults(data, recording) {
   showTimeline(data);
 }
 
-async function analyseRecording() {
-  results.hidden = true;
+async function analyseRecording(refresh = false) {
+  clearTimeout(refreshTimer);
+  analysing = true;
+
+  if (!refresh) {
+    results.hidden = true;
+    document.getElementById("event-details").open = false;
+  }
+
   setLoading(true);
-  setStatus("Analysing recording...");
+  setStatus(refresh ? "Updating recording..." : "Analysing recording...");
 
   try {
     const recording = recordings.find(recording => recording.recording_id === recordingSelect.value);
     const data = await request({recording_id: recording.recording_id});
     showResults(data, recording);
-    setStatus("Analysis complete. Click Analyse again to refresh the results.");
+    const updatedAt = new Date().toLocaleTimeString("en-IE");
+    setStatus("Updated at " + updatedAt + ". " + (liveUpdates.checked
+      ? "Live updates every five seconds."
+      : "Click Analyse to refresh, or enable live updates."));
   } catch (error) {
-    results.hidden = true;
-    setStatus("Could not analyse recording: " + error.message, true);
+    stopLiveUpdates();
+    if (!refresh) results.hidden = true;
+    setStatus((refresh ? "Live update failed. Showing previous results: " : "Could not analyse recording: ") + error.message, true);
   } finally {
+    analysing = false;
     setLoading(false);
+    scheduleRefresh();
   }
 }
 
 loadForm.addEventListener("submit", loadRecordings);
-analyseButton.addEventListener("click", analyseRecording);
+analyseButton.addEventListener("click", () => analyseRecording());
+liveUpdates.addEventListener("change", () => {
+  scheduleRefresh();
+  setStatus(liveUpdates.checked
+    ? "Live updates enabled. Refreshing every five seconds."
+    : "Live updates off. Click Analyse to refresh the results.");
+});
+document.addEventListener("visibilitychange", scheduleRefresh);
 recordingSelect.addEventListener("change", () => {
+  stopLiveUpdates();
   results.hidden = true;
+  liveUpdates.disabled = true;
   setStatus("Click Analyse to view the selected recording.");
 });
 tokenInput.addEventListener("input", () => {
+  stopLiveUpdates();
   results.hidden = true;
   recordings = [];
   recordingSelect.replaceChildren(new Option("Load recordings to begin", ""));
