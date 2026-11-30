@@ -113,7 +113,7 @@ function showWeather(weather) {
   document.getElementById("weather-wind").textContent = weatherValue(weather.wind_speed_knots, "knots");
   document.getElementById("weather-rainfall").textContent = weatherValue(weather.rainfall_mm, "mm");
   document.getElementById("weather-source").textContent =
-    "Snapshot downloaded " + recordingDate(weather.snapshot_downloaded_at) + " (local time), " +
+    "Snapshot downloaded " + recordingDate(weather.snapshot_downloaded_at) + ", " +
     (weather.snapshot_age_seconds / 60).toFixed(1) + " minutes before the recording started.";
 }
 
@@ -184,9 +184,16 @@ function showTimeline(data) {
       interaction: {mode: "nearest", intersect: false},
       plugins: {
         tooltip: {
+          filter: (item, index, items) => {
+            const eventPeak = items.some(point => point.datasetIndex === 2);
+            return !eventPeak || item.datasetIndex === 2;
+          },
           callbacks: {
-            title: items => "Time: " + items[0].parsed.x.toFixed(3) + " s",
-            label: item => item.dataset.label + ": " + item.parsed.y.toFixed(3) + " m/s²"
+            title: items => (items[0].datasetIndex === 2 ? "Event peak at " : "Time: ") + items[0].parsed.x.toFixed(3) + " s",
+            label: item => (item.datasetIndex === 2 ? "Peak magnitude" : item.dataset.label) + ": " + item.parsed.y.toFixed(3) + " m/s²",
+            afterLabel: item => item.datasetIndex === 2
+              ? "Event duration: " + detection.events[item.dataIndex].duration_seconds.toFixed(3) + " s"
+              : ""
           }
         }
       },
@@ -202,7 +209,7 @@ function showResults(data, recording) {
   document.getElementById("results-heading").textContent = recording.recording_label;
   document.getElementById("recording-details").textContent =
     (recording.device_code || "Unknown device") + " · " +
-    recordingDate(recording.recorded_at) + " (local time)";
+    recordingDate(recording.recorded_at);
   document.getElementById("duration").textContent = data.duration_seconds.toFixed(2) + " s";
   document.getElementById("reading-count").textContent = data.reading_count.toLocaleString("en-IE");
   document.getElementById("overall-rms").textContent = data.overall_vertical_rms_ms2.toFixed(3) + " m/s²";
@@ -273,10 +280,9 @@ async function analyseRecording(refresh = false) {
     const recording = recordings.find(recording => recording.recording_id === recordingSelect.value);
     const data = await request({recording_id: recording.recording_id});
     showResults(data, recording);
-    const updatedAt = new Date().toLocaleTimeString("en-IE");
-    setStatus("Updated at " + updatedAt + ". " + (liveUpdates.checked
+    setStatus(liveUpdates.checked
       ? "Live updates every five seconds."
-      : "Click Analyse to refresh, or enable live updates."));
+      : "Analysis complete. Click Analyse to refresh, or enable live updates.");
   } catch (error) {
     stopLiveUpdates();
     if (!refresh) results.hidden = true;
